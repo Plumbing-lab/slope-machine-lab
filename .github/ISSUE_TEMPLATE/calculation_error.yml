@@ -1,0 +1,51 @@
+name: Calculation or code error
+description: A result, formula, or code/standard citation looks wrong.
+title: "[Calc]: "
+labels: ["bug", "calculation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking the numbers. Include enough input data that someone else can reproduce the result.
+        **Safety:** this project is for education and reference only. Don't rely on it for live work or final design. Verify against the adopted code edition, local AHJ amendments, and manufacturer data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      # Rename these to match your project's engine modules.
+      options:
+        - Calculator result
+        - Formula in docs or vault
+        - Code / standard citation
+        - Worked example or drill answer key
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs
+      description: Every value you entered, with units.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Result shown
+      description: What the app or document gives.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and how you got it
+      description: Show your working.
+    validations:
+      required: true
+  - type: input
+    id: citation
+    attributes:
+      label: Reference
+      description: Exact code section, table, or textbook page.
+    validations:
+      required: true
