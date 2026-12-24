@@ -1,0 +1,221 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  validate-and-test:
+    name: Validate & Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20', '22']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project layout
+        id: layout
+        run: |
+          if [ -f package.json ]; then
+            echo "has_pkg=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_pkg=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Install dependencies
+        if: steps.layout.outputs.has_pkg == 'true'
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: JavaScript syntax check
+        run: |
+          found=0
+          for file in $(find src tests scripts vite.config.js -type f -name '*.js' 2>/dev/null | sort); do
+            echo "Checking syntax: $file"
+            node --check "$file"
+            found=$((found + 1))
+          done
+          echo "Verified syntax of $found JavaScript file(s)."
+
+      - name: Run unit test suite
+        if: steps.layout.outputs.has_pkg == 'true'
+        run: |
+          if compgen -G "tests/*.test.js" > /dev/null; then
+            npm test
+          else
+            echo "No tests/*.test.js found; skipping."
+          fi
+
+  build:
+    name: Vite Production Build
+    runs-on: ubuntu-latest
+    needs: validate-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check build configuration
+        id: build_cfg
+        run: |
+          if [ -f package.json ] && [ -f vite.config.js ]; then
+            echo "has_vite=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_vite=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js 22
+        if: steps.build_cfg.outputs.has_vite == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Install dependencies
+        if: steps.build_cfg.outputs.has_vite == 'true'
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build production bundle
+        if: steps.build_cfg.outputs.has_vite == 'true'
+        run: npm run build
+
+      - name: Verify production bundle & summarize sizes
+        if: steps.build_cfg.outputs.has_vite == 'true'
+        run: |
+          test -s dist/index.html || { echo "Missing or empty dist/index.html"; exit 1; }
+          test -d dist/assets || { echo "Missing dist/assets directory"; exit 1; }
+          {
+            echo '### Vite Production Bundle (`dist/`)'
+            echo ""
+            echo "| File | Size |"
+            echo "| :--- | ---: |"
+            find dist -type f | sort | while read -r f; do
+              size=$(du -h "$f" | cut -f1)
+              echo "| \`$f\` | $size |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build artifact
+        if: steps.build_cfg.outputs.has_vite == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-bundle
+          path: dist/
+          retention-days: 7
+
+  docs-and-hygiene:
+    name: Docs & Secret Hygiene
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify core documentation files
+        run: |
+          for doc in README.md ARCHITECTURE.md DESIGN.md CODE_REFERENCE.md CONTRIBUTING.md CHANGELOG.md; do
+            test -s "$doc" || { echo "Required doc missing or empty: $doc"; exit 1; }
+          done
+          echo "All core reference documents present."
+
+      - name: Check relative Markdown links
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            import { execSync } from "node:child_process";
+
+            const files = execSync("git ls-files \"*.md\"", { encoding: "utf8" })
+              .trim()
+              .split("\n")
+              .filter(Boolean);
+
+            const broken = [];
+            for (const file of files) {
+              if (!fs.existsSync(file)) continue;
+              const content = fs.readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
+              for (const match of content.matchAll(/\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+                const target = match[1].split("#")[0].trim();
+                if (!target || /^(https?:|mailto:|file:|#)/.test(target)) continue;
+                const resolved = path.resolve(path.dirname(file), target);
+                if (!fs.existsSync(resolved)) {
+                  broken.push(`${file} -> ${target}`);
+                }
+              }
+            }
+
+            if (broken.length > 0) {
+              console.error("Broken relative Markdown links:\n" + broken.join("\n"));
+              process.exit(1);
+            }
+            console.log(`Verified relative links across ${files.length} Markdown files.`);
+          '
+
+      - name: Audit tracked files for secrets
+        run: |
+          bad_files=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$|(^|/)id_(rsa|ed25519)$' | grep -Ev '(^|/)\.env\.example$' || true)
+          if [ -n "$bad_files" ]; then
+            echo "Forbidden secret/key files tracked in Git:"
+            echo "$bad_files"
+            exit 1
+          fi
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' -- ':!.github/workflows/ci.yml'; then
+            echo "Private key material detected in tracked files."
+            exit 1
+          fi
+          echo "Zero-secret repository check passed."
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - validate-and-test
+      - build
+      - docs-and-hygiene
+
+    steps:
+      - name: Verify all CI jobs succeeded
+        run: |
+          if [ "${{ needs.validate-and-test.result }}" != "success" ] || \
+             [ "${{ needs.build.result }}" != "success" ] || \
+             [ "${{ needs.docs-and-hygiene.result }}" != "success" ]; then
+            echo "CI Gate failed:"
+            echo "  validate-and-test: ${{ needs.validate-and-test.result }}"
+            echo "  build:             ${{ needs.build.result }}"
+            echo "  docs-and-hygiene:  ${{ needs.docs-and-hygiene.result }}"
+            exit 1
+          fi
+          echo "CI Gate passed."
