@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Slope Machine</title>
+<meta name="description" content="Tilt a drain to grade, read the total drop, then add a belly and watch water stand in the pipe." />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/src/styles/main.css" />
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<main class="stage">
+  <h1>Slope Machine</h1>
+  <div id="view" role="img" aria-label="3D cutaway of a sloped drain pipe with water running through it. Drag to rotate."></div>
+  <svg id="dims" aria-hidden="true"></svg>
+  <p id="fallback">Loading 3D view…</p>
+  <div class="view-actions">
+    <button type="button" id="water" aria-pressed="true">Water on</button>
+    <button type="button" id="closeup" aria-pressed="false">Close-up</button>
+    <button type="button" id="reset">Reset view</button>
+  </div>
+</main>
+
+<section class="panel" aria-label="Slope controls and results">
+  <fieldset class="presets sizes">
+    <legend>Pipe size</legend>
+    <button type="button" data-size="2">2"</button>
+    <button type="button" data-size="3">3"</button>
+    <button type="button" data-size="4">4"</button>
+  </fieldset>
+
+  <div>
+    <div class="control-head"><label for="length">Pipe length</label><output id="lengthOut" for="length"></output></div>
+    <input id="length" type="range" min="5" max="40" step="1" />
+  </div>
+
+  <div>
+    <div class="control-head"><label for="slope">Slope per foot</label><output id="slopeOut" for="slope"></output></div>
+    <input id="slope" type="range" min="0" max="0.5" step="0.0625" />
+    <div class="presets" role="group" aria-label="Common slopes">
+      <button type="button" data-slope="0">Level</button>
+      <button type="button" data-slope="0.125">1/8"</button>
+      <button type="button" data-slope="0.25">1/4"</button>
+      <button type="button" data-slope="0.5">1/2"</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="control-head"><label for="belly">Belly (sag)</label><output id="bellyOut" for="belly"></output></div>
+    <input id="belly" type="range" min="0" max="4" step="0.125" />
+  </div>
+
+  <div id="messages" role="status"></div>
+
+  <dl class="results">
+    <div><dt>Total drop</dt><dd class="work" id="dropWork"></dd><dd class="value" id="drop"></dd></div>
+    <div><dt>Standing water</dt><dd class="work" id="poolWork"></dd><dd class="value" id="pool"></dd></div>
+    <div><dt>Flow speed</dt><dd class="work">Estimate, pipe half full</dd><dd class="value" id="speed"></dd></div>
+  </dl>
+
+  <form id="practice" autocomplete="off">
+    <h2>Set the grade</h2>
+    <p id="question"></p>
+    <div class="answer">
+      <label for="answer" class="sr-only">Total drop in inches</label>
+      <input id="answer" type="text" placeholder="Drop in inches" />
+      <button type="submit">Check</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <button type="button" id="next">New problem</button>
+  </form>
+
+  <p class="note">Length is drawn 8 times shorter than height so the slope is visible. The belly spans 10 ft, or half of a shorter run. For learning only. Check the code your inspector enforces before you hang pipe.</p>
+</section>
+</body>
+</html>
