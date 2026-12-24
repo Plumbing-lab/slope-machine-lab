@@ -1,0 +1,22 @@
+name: Documentation or vault fix
+description: A typo, unclear explanation, broken link, or outdated content in the docs or Obsidian vault.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: File or page
+      placeholder: CODE_REFERENCE.md, or a note in vault/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
