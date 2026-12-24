@@ -1,0 +1,17 @@
+{
+  "items": [
+    { "type": "file", "ctime": 1767225600000, "path": "00_HOME.md", "title": "Command Center" },
+    { "type": "file", "ctime": 1767225600000, "path": "01_Inbox/Inbox - Capture Scratchpad.md", "title": "Inbox Scratchpad" },
+    {
+      "type": "group",
+      "ctime": 1767225600000,
+      "title": "Curriculum Maps of Content",
+      "items": [
+        { "type": "file", "ctime": 1767225600000, "path": "02_MOCs/MOC - Tier 1 Fundamentals.md" },
+        { "type": "file", "ctime": 1767225600000, "path": "02_MOCs/MOC - Tier 2 Systems & Configurations.md" },
+        { "type": "file", "ctime": 1767225600000, "path": "02_MOCs/MOC - Tier 3 Code & Compliance.md" },
+        { "type": "file", "ctime": 1767225600000, "path": "02_MOCs/MOC - Tier 4 Troubleshooting & Diagnostics.md" }
+      ]
+    }
+  ]
+}
