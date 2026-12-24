@@ -1,0 +1,26 @@
+# Code Owners for Plumbing-lab/slope-machine-lab
+# GitHub enforces review from matching owners when "Require review from Code Owners" is enabled.
+
+# Default owner for all files
+* @Plumbing-lab
+
+# Branch protection, CI guards, and repository governance
+/.github/ @Plumbing-lab
+/.githooks/ @Plumbing-lab
+/CONTRIBUTING.md @Plumbing-lab
+/CODE_OF_CONDUCT.md @Plumbing-lab
+/META-DATA.md @Plumbing-lab
+
+# Technical references and Obsidian vault
+/CODE_REFERENCE.md @Plumbing-lab
+/SOURCES.md @Plumbing-lab
+/GLOSSARY_OF_TERMS.md @Plumbing-lab
+/ARCHITECTURE.md @Plumbing-lab
+/DESIGN.md @Plumbing-lab
+/vault/ @Plumbing-lab
+
+# Application, calculation engine, and build configuration
+/src/ @Plumbing-lab
+/index.html @Plumbing-lab
+/package.json @Plumbing-lab
+/vite.config.js @Plumbing-lab
