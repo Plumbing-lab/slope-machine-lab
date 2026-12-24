@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a new calculation, visual, drill, or improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to learn or calculate?
+      description: Describe the need, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      multiple: true
+      options:
+        - Tier 1 — Fundamentals
+        - Tier 2 — Systems & Configurations
+        - Tier 3 — Code & Compliance
+        - Tier 4 — Troubleshooting & Diagnostics
+        - Interactive Web App / Build
+        - Repository Governance / Documentation
+    validations:
+      required: true
+  - type: input
+    id: references
+    attributes:
+      label: References
+      description: Code sections, standards, or textbooks that support this.
