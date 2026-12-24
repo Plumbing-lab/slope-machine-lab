@@ -1,0 +1,47 @@
+name: Bug report
+description: The app, build, or a link is broken (not a wrong calculation).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: For a wrong number, formula, or code citation, use **Calculation or code error** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the live app
+        2. Enter ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Live app (GitHub Pages)
+        - Local dev server (npm run dev)
+        - Release download
+        - Obsidian vault
+        - CI / build
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Android 14
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or screenshots
+      description: Browser console errors, terminal output, or screenshots.
