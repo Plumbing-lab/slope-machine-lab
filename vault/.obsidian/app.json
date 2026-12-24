@@ -1,0 +1,16 @@
+{
+  "attachmentFolderPath": "99_Assets",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "01_Inbox",
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "showLineNumber": true,
+  "strictLineBreaks": false,
+  "readableLineLength": true,
+  "defaultViewMode": "source",
+  "livePreview": true,
+  "promptDelete": true,
+  "trashOption": "local",
+  "foldHeading": true,
+  "foldIndent": true
+}
